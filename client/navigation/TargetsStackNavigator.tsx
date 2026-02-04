@@ -1,25 +1,24 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-
-import ProfileScreen from "@/screens/ProfileScreen";
+import TargetsScreen from "@/screens/TargetsScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 
-export type ProfileStackParamList = {
-  Profile: undefined;
+export type TargetsStackParamList = {
+  Targets: undefined;
 };
 
-const Stack = createNativeStackNavigator<ProfileStackParamList>();
+const Stack = createNativeStackNavigator<TargetsStackParamList>();
 
-export default function ProfileStackNavigator() {
+export default function TargetsStackNavigator() {
   const screenOptions = useScreenOptions();
 
   return (
     <Stack.Navigator screenOptions={screenOptions}>
       <Stack.Screen
-        name="Profile"
-        component={ProfileScreen}
+        name="Targets"
+        component={TargetsScreen}
         options={{
-          title: "Profile",
+          headerTitle: "Targets",
         }}
       />
     </Stack.Navigator>

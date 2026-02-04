@@ -1,18 +1,19 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import MainTabNavigator from "@/navigation/MainTabNavigator";
-import ModalScreen from "@/screens/ModalScreen";
+import TargetDetailScreen from "@/screens/TargetDetailScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
+import { TargetWithStatus } from "@/lib/api";
 
 export type RootStackParamList = {
   Main: undefined;
-  Modal: undefined;
+  TargetDetail: { target: TargetWithStatus };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootStackNavigator() {
-  const screenOptions = useScreenOptions();
+  const screenOptions = useScreenOptions({ transparent: false });
 
   return (
     <Stack.Navigator screenOptions={screenOptions}>
@@ -22,11 +23,10 @@ export default function RootStackNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="Modal"
-        component={ModalScreen}
+        name="TargetDetail"
+        component={TargetDetailScreen}
         options={{
-          presentation: "modal",
-          headerTitle: "Modal",
+          headerTitle: "Target Details",
         }}
       />
     </Stack.Navigator>
