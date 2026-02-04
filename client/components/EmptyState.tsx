@@ -1,11 +1,12 @@
 import React from "react";
-import { View, StyleSheet, Image, ImageSourcePropType } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
 import { Colors, Spacing } from "@/constants/theme";
 
 interface EmptyStateProps {
-  image: ImageSourcePropType;
+  icon?: keyof typeof Feather.glyphMap;
   title: string;
   description: string;
   actionLabel?: string;
@@ -13,7 +14,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  image,
+  icon = "activity",
   title,
   description,
   actionLabel,
@@ -21,7 +22,9 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <View style={styles.container}>
-      <Image source={image} style={styles.image} resizeMode="contain" />
+      <View style={styles.iconContainer}>
+        <Feather name={icon} size={64} color={Colors.dark.textSecondary} />
+      </View>
       <ThemedText type="h3" style={styles.title}>
         {title}
       </ThemedText>
@@ -45,9 +48,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing["3xl"],
     paddingVertical: Spacing["5xl"],
   },
-  image: {
-    width: 200,
-    height: 200,
+  iconContainer: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: Colors.dark.backgroundDefault,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: Spacing.xl,
   },
   title: {

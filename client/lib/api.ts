@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API_BASE_URL = "https://api.meonix.me";
 const API_KEY_STORAGE_KEY = "down_detector_api_key";
+const API_URL_STORAGE_KEY = "down_detector_api_url";
+const DEFAULT_API_URL = "https://api.meonix.me";
 
 export interface Target {
   id: number;
@@ -28,16 +29,34 @@ async function getApiKey(): Promise<string | null> {
   return await AsyncStorage.getItem(API_KEY_STORAGE_KEY);
 }
 
+async function getApiUrl(): Promise<string> {
+  const url = await AsyncStorage.getItem(API_URL_STORAGE_KEY);
+  return url || DEFAULT_API_URL;
+}
+
 export async function setApiKey(key: string): Promise<void> {
   await AsyncStorage.setItem(API_KEY_STORAGE_KEY, key);
+}
+
+export async function setApiUrl(url: string): Promise<void> {
+  await AsyncStorage.setItem(API_URL_STORAGE_KEY, url);
 }
 
 export async function getStoredApiKey(): Promise<string | null> {
   return await AsyncStorage.getItem(API_KEY_STORAGE_KEY);
 }
 
+export async function getStoredApiUrl(): Promise<string> {
+  const url = await AsyncStorage.getItem(API_URL_STORAGE_KEY);
+  return url || DEFAULT_API_URL;
+}
+
 export async function clearApiKey(): Promise<void> {
   await AsyncStorage.removeItem(API_KEY_STORAGE_KEY);
+}
+
+export async function clearApiUrl(): Promise<void> {
+  await AsyncStorage.removeItem(API_URL_STORAGE_KEY);
 }
 
 async function apiRequest<T>(
@@ -45,12 +64,13 @@ async function apiRequest<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const apiKey = await getApiKey();
+  const apiUrl = await getApiUrl();
 
   if (!apiKey) {
     throw new Error("API key not configured");
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(`${apiUrl}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -125,9 +145,10 @@ export async function fetchTargetsWithStatus(): Promise<TargetWithStatus[]> {
   return targetsWithStatus;
 }
 
-export async function validateApiKey(key: string): Promise<boolean> {
+export async function validateApiKey(key: string, customUrl?: string): Promise<boolean> {
   try {
-    const response = await fetch(`${API_BASE_URL}/targets`, {
+    const apiUrl = customUrl || await getApiUrl();
+    const response = await fetch(`${apiUrl}/targets`, {
       headers: {
         "x-api-key": key,
       },

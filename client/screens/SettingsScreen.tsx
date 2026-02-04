@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, StyleSheet, TextInput, Pressable, Alert, Linking, Platform } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, TextInput, Pressable, Alert, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -14,46 +14,66 @@ import { validateApiKey, triggerNotifyTest } from "@/lib/api";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import { queryClient } from "@/lib/query-client";
 
+const DEFAULT_API_URL = "https://api.meonix.me";
+
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const { apiKey, setApiKey, removeApiKey } = useApiKey();
+  const { apiKey, apiUrl, setApiKey, setApiUrl, removeApiKey, resetApiUrl } = useApiKey();
   
-  const [inputApiKey, setInputApiKey] = useState(apiKey || "");
+  const [inputApiKey, setInputApiKey] = useState("");
+  const [inputApiUrl, setInputApiUrl] = useState("");
   const [isValidating, setIsValidating] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
 
-  const handleSaveApiKey = async () => {
+  useEffect(() => {
+    setInputApiKey(apiKey || "");
+    setInputApiUrl(apiUrl || DEFAULT_API_URL);
+  }, [apiKey, apiUrl]);
+
+  const handleSaveSettings = async () => {
     if (!inputApiKey.trim()) {
       Alert.alert("Error", "Please enter an API key");
       return;
     }
 
+    if (!inputApiUrl.trim()) {
+      Alert.alert("Error", "Please enter an API URL");
+      return;
+    }
+
+    const urlToUse = inputApiUrl.trim();
+    if (!urlToUse.startsWith("http://") && !urlToUse.startsWith("https://")) {
+      Alert.alert("Error", "API URL must start with http:// or https://");
+      return;
+    }
+
     setIsValidating(true);
     try {
-      const isValid = await validateApiKey(inputApiKey.trim());
+      const isValid = await validateApiKey(inputApiKey.trim(), urlToUse);
       if (isValid) {
+        await setApiUrl(urlToUse);
         await setApiKey(inputApiKey.trim());
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         queryClient.invalidateQueries({ queryKey: ["targets-with-status"] });
-        Alert.alert("Success", "API key saved successfully!");
+        Alert.alert("Success", "Settings saved successfully!");
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        Alert.alert("Invalid API Key", "The API key could not be validated. Please check and try again.");
+        Alert.alert("Invalid Settings", "Could not connect to the API with these settings. Please check your API URL and API key.");
       }
     } catch (error) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert("Error", "Failed to validate API key. Please check your connection.");
+      Alert.alert("Error", "Failed to validate settings. Please check your connection and API URL.");
     } finally {
       setIsValidating(false);
     }
   };
 
-  const handleRemoveApiKey = () => {
+  const handleRemoveSettings = () => {
     Alert.alert(
-      "Remove API Key",
-      "Are you sure you want to remove your API key? You will need to re-enter it to use the app.",
+      "Remove Settings",
+      "Are you sure you want to remove your API settings? You will need to re-enter them to use the app.",
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -61,7 +81,9 @@ export default function SettingsScreen() {
           style: "destructive",
           onPress: async () => {
             await removeApiKey();
+            await resetApiUrl();
             setInputApiKey("");
+            setInputApiUrl(DEFAULT_API_URL);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             queryClient.clear();
           },
@@ -104,6 +126,24 @@ export default function SettingsScreen() {
         
         <View style={styles.card}>
           <ThemedText type="body" style={styles.label}>
+            API URL
+          </ThemedText>
+          <TextInput
+            style={styles.inputSimple}
+            placeholder="https://api.meonix.me"
+            placeholderTextColor={Colors.dark.textSecondary}
+            value={inputApiUrl}
+            onChangeText={setInputApiUrl}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            testID="input-api-url"
+          />
+          <ThemedText type="small" style={styles.helpText}>
+            Use https://api.meonix.me or your own backend URL
+          </ThemedText>
+
+          <ThemedText type="body" style={[styles.label, { marginTop: Spacing.lg }]}>
             API Key
           </ThemedText>
           <View style={styles.inputContainer}>
@@ -131,20 +171,20 @@ export default function SettingsScreen() {
           </View>
           
           <ThemedText type="small" style={styles.helpText}>
-            Get your API key from api.meonix.me
+            For your own backend, use: ma_super_cle_api
           </ThemedText>
           
           <View style={styles.buttonRow}>
             <Button
-              onPress={handleSaveApiKey}
+              onPress={handleSaveSettings}
               disabled={isValidating}
               style={styles.saveButton}
             >
-              {isValidating ? "Validating..." : "Save API Key"}
+              {isValidating ? "Validating..." : "Save Settings"}
             </Button>
             
             {apiKey ? (
-              <Pressable onPress={handleRemoveApiKey} style={styles.removeButton}>
+              <Pressable onPress={handleRemoveSettings} style={styles.removeButton}>
                 <Feather name="trash-2" size={20} color={Colors.dark.danger} />
               </Pressable>
             ) : null}
@@ -198,7 +238,7 @@ export default function SettingsScreen() {
 
       <View style={styles.footer}>
         <ThemedText type="small" style={styles.footerText}>
-          Powered by api.meonix.me
+          Powered by Down Detector API
         </ThemedText>
       </View>
     </KeyboardAwareScrollViewCompat>
@@ -227,6 +267,15 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
   },
   label: {
+    marginBottom: Spacing.sm,
+  },
+  inputSimple: {
+    backgroundColor: Colors.dark.backgroundSecondary,
+    borderRadius: BorderRadius.xs,
+    height: Spacing.inputHeight,
+    paddingHorizontal: Spacing.lg,
+    color: Colors.dark.text,
+    fontSize: 16,
     marginBottom: Spacing.sm,
   },
   inputContainer: {

@@ -1,5 +1,5 @@
 import React, { useState, useLayoutEffect } from "react";
-import { View, StyleSheet, TextInput, Pressable, Alert } from "react-native";
+import { View, StyleSheet, TextInput, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useMutation } from "@tanstack/react-query";
 import { HeaderButton } from "@react-navigation/elements";
@@ -70,7 +70,7 @@ export default function AddTargetScreen() {
     return (
       <View style={[styles.container, { paddingTop: headerHeight + Spacing.xl }]}>
         <EmptyState
-          image={require("../../assets/images/empty-targets.png")}
+          icon="key"
           title="API Key Required"
           description="Configure your API key in Settings before adding targets."
           actionLabel="Go to Settings"

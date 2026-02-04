@@ -12,7 +12,6 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
-  runOnJS,
 } from "react-native-reanimated";
 
 import { TargetCard } from "@/components/TargetCard";
@@ -147,7 +146,7 @@ export default function TargetsScreen() {
     return (
       <View style={[styles.container, { paddingTop: headerHeight + Spacing.xl }]}>
         <EmptyState
-          image={require("../../assets/images/empty-targets.png")}
+          icon="key"
           title="API Key Required"
           description="Configure your API key in Settings to view your targets."
           actionLabel="Go to Settings"
@@ -169,7 +168,7 @@ export default function TargetsScreen() {
     if (isLoading) return null;
     return (
       <EmptyState
-        image={require("../../assets/images/empty-targets.png")}
+        icon="server"
         title="No Targets Yet"
         description="Start monitoring your services by adding your first target."
         actionLabel="Add Target"

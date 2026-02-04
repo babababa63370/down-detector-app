@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { View, FlatList, RefreshControl, StyleSheet, Image } from "react-native";
+import { View, FlatList, RefreshControl, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -77,7 +77,7 @@ export default function DashboardScreen() {
     return (
       <View style={[styles.container, { paddingTop: headerHeight + Spacing.xl }]}>
         <EmptyState
-          image={require("../../assets/images/empty-dashboard.png")}
+          icon="key"
           title="API Key Required"
           description="Configure your API key in Settings to start monitoring your services."
           actionLabel="Go to Settings"
@@ -139,7 +139,7 @@ export default function DashboardScreen() {
     if (isLoading) return null;
     return (
       <EmptyState
-        image={require("../../assets/images/empty-dashboard.png")}
+        icon="monitor"
         title="No Targets Monitored"
         description="Add your first target to start monitoring your services."
         actionLabel="Add Target"
